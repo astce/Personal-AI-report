@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 韌性不NG｜貓咪偵探的數位識讀實驗室</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            detective: {
+              navy: '#0F172A',
+              slate: '#1E293B',
+              amber: '#F59E0B',
+              amberLight: '#FBBF24',
+              cream: '#FFFBEB',
+              creamDark: '#FEF3C7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FFFBEB;
+      color: #0F172A;
+    }
+
+    /* 偵探網格背景紋理 */
+    .bg-detective-grid {
+      background-image: radial-gradient(rgba(245, 158, 11, 0.15) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* 數位故障雜訊動畫 */
+    @keyframes glitchPulse {
+      0%, 100% { transform: translate(0, 0); opacity: 0.9; }
+      25% { transform: translate(-2px, 1px); opacity: 1; }
+      50% { transform: translate(2px, -1px); opacity: 0.85; }
+      75% { transform: translate(-1px, -2px); opacity: 1; }
+    }
+    .animate-glitch {
+      animation: glitchPulse 2.5s infinite ease-in-out;
+    }
+
+    /* 對話氣泡微浮動 */
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatBubble 3.5s infinite ease-in-out;
+    }
+
+    /* 放大鏡遊戲容器防觸控捲動干擾 */
+    #magnifier-stage {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 頁面切換淡入動畫 */
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-view {
+      animation: pageFadeIn 0.35s ease-out forwards;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0F172A;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #F59E0B;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-detective-cream text-detective-navy antialiased selection:bg-amber-400 selection:text-slate-900">
+
+  <!-- ==================== 1. 頂部導覽列 ==================== -->
+  <header class="sticky top-0 z-50 bg-detective-navy/95 backdrop-blur-md border-b border-amber-500/30 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-2.5 group">
+        <span class="w-9 h-9 rounded-xl bg-amber-500 text-slate-900 flex items-center justify-center font-black text-xl shadow-md group-hover:rotate-12 transition-transform">
+          🐱
+        </span>
+        <div>
+          <span class="font-black tracking-wide text-base sm:text-lg text-amber-400 block leading-none">2026 韌性不NG</span>
+          <span class="text-[11px] text-slate-300 tracking-wider">貓咪偵探的數位識讀實驗室</span>
+        </div>
+      </a>
+
+      <!-- 桌機版導覽分頁按鈕 -->
+      <nav class="hidden md:flex items-center gap-2 text-sm font-bold" id="desktop-nav">
+        <button onclick="navigateTo('home')" data-page="home" class="nav-btn px-3.5 py-2 rounded-xl transition-all">
+          🏠 案發現場
+        </button>
+        <button onclick="navigateTo('game')" data-page="game" class="nav-btn px-3.5 py-2 rounded-xl transition-all">
+          🔍 放大鏡找碴
+        </button>
+        <button onclick="navigateTo('meme')" data-page="meme" class="nav-btn px-3.5 py-2 rounded-xl transition-all">
+          🎨 迷因產生器
+        </button>
+        <button onclick="navigateTo('about')" data-page="about" class="nav-btn px-3.5 py-2 rounded-xl transition-all">
+          🧠 創作幕後與心法
+        </button>
+      </nav>
+
+      <!-- 手機版漢堡選單按鈕 -->
+      <div class="flex md:hidden items-center gap-2">
+        <button onclick="toggleMobileMenu()" id="mobile-menu-btn" aria-label="開啟選單" class="p-2.5 rounded-xl bg-slate-800 border border-amber-500/40 text-amber-400 hover:bg-slate-700 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 手機版下拉導覽選單 -->
+    <div id="mobile-menu" class="hidden md:hidden bg-slate-900 border-t border-slate-800 px-4 py-3 space-y-1.5 shadow-2xl">
+      <button onclick="navigateTo('home')" data-page="home" class="nav-btn w-full text-left px-4 py-3 rounded-xl font-bold text-sm transition-all block">
+        🏠 案發現場（首頁）
+      </button>
+      <button onclick="navigateTo('game')" data-page="game" class="nav-btn w-full text-left px-4 py-3 rounded-xl font-bold text-sm transition-all block">
+        🔍 放大鏡找碴（互動遊戲）
+      </button>
+      <button onclick="navigateTo('meme')" data-page="meme" class="nav-btn w-full text-left px-4 py-3 rounded-xl font-bold text-sm transition-all block">
+        🎨 迷因產生器（創作工坊）
+      </button>
+      <button onclick="navigateTo('about')" data-page="about" class="nav-btn w-full text-left px-4 py-3 rounded-xl font-bold text-sm transition-all block">
+        🧠 創作幕後與防偽心法
+      </button>
+    </div>
+  </header>
+
+  <main class="min-h-[calc(100vh-180px)]">
+    <!-- ==================== 頁面 1：案發現場（首頁） ==================== -->
+    <div id="page-home" class="page-view">
+      <section class="relative overflow-hidden bg-detective-navy text-white pt-10 pb-16 sm:pt-16 sm:pb-24 border-b-4 border-amber-500">
+        <!-- 背景光暈與網格 -->
+        <div class="absolute inset-0 bg-detective-grid opacity-40 pointer-events-none"></div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <!-- 左側文案區 -->
+          <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-bold">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+              <span>2026 韌性不NG 迷因梗圖徵件・互動延伸實驗室</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-white">
+              喵星人也傻眼！<br />
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400">
+                AI偽造連貓都騙
+              </span>
+            </h1>
+
+            <p class="text-base sm:text-xl font-bold text-amber-200/90">
+              2026 韌性不NG — 用迷因談影音韌性與媒體識讀
+            </p>
+
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
+              當深偽（Deepfake）與生成式 AI 越來越逼真，我們該如何守住資訊真實的防線？跟著「貓咪偵探」拿起數位放大鏡，在幽默吐槽中學會拆解 AI 影像破綻，並親手製作你的媒體識讀迷因！
+            </p>
+
+            <!-- 快速跳轉獨立頁面按鈕 -->
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+              <button onclick="navigateTo('game')" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-base shadow-lg shadow-amber-500/25 transition-all flex items-center justify-center gap-2 active:scale-95">
+                <span>🔍 進入偵探找碴遊戲</span>
+              </button>
+              <button onclick="navigateTo('meme')" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-amber-400/50 text-amber-300 font-black text-base transition-all flex items-center justify-center gap-2 active:scale-95">
+                <span>🎨 前往迷因產生器</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 右側主題梗圖雙螢幕情境展示卡片 -->
+          <div class="lg:col-span-6">
+            <div class="relative rounded-3xl bg-slate-900 border-2 border-amber-500/50 p-4 sm:p-6 shadow-2xl">
+              <!-- 頂部案件檔案標籤 -->
+              <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                  <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                  <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                  <span class="ml-2 text-xs font-mono text-amber-400 font-bold">CASE #2026-NG // 雙螢幕鑑識現場</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold animate-pulse">
+                  偵測到 AI 偽造訊號
+                </span>
+              </div>
+
+              <!-- 精緻 SVG 雙螢幕梗圖插畫 -->
+              <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">
+                <svg viewBox="0 0 640 390" class="w-full h-auto block" role="img" aria-label="貓咪偵探拿放大鏡識破螢幕上AI生成的巨鼠">
+                  <defs>
+                    <linearGradient id="bgWall" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#1E293B" />
+                      <stop offset="100%" stop-color="#0F172A" />
+                    </linearGradient>
+                    <linearGradient id="screenGlow" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#064E3B" />
+                      <stop offset="100%" stop-color="#022C22" />
+                    </linearGradient>
+                    <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+                      <rect width="4" height="2" fill="rgba(16, 185, 129, 0.12)" />
+                    </pattern>
+                  </defs>
+
+                  <rect width="640" height="390" fill="url(#bgWall)" />
+                  <rect x="0" y="310" width="640" height="80" fill="#334155" />
+                  <line x1="0" y1="310" x2="640" y2="310" stroke="#F59E0B" stroke-width="3" />
+
+                  <!-- 左螢幕：鑑識波形與數據 -->
+                  <rect x="28" y="85" width="165" height="125" rx="12" fill="#0F172A" stroke="#475569" stroke-width="4" />
+                  <rect x="36" y="93" width="149" height="109" rx="8" fill="#020617" />
+                  <polyline points="45,150 65,150 75,115 88,185 102,130 115,165 130,145 175,145" fill="none" stroke="#F59E0B" stroke-width="3" />
+                  <text x="46" y="112" fill="#38BDF8" font-size="11" font-family="monospace" font-weight="bold">AUDIO/VIDEO CHECK</text>
+                  <text x="46" y="192" fill="#F43F5E" font-size="11" font-family="monospace" font-weight="bold">FAKE PROBABILITY: 99.4%</text>
+                  <rect x="98" y="210" width="24" height="25" fill="#475569" />
+                  <rect x="75" y="232" width="70" height="8" rx="4" fill="#64748B" />
+
+                  <!-- 右螢幕：AI 巨鼠偽造畫面 -->
+                  <rect x="370" y="55" width="242" height="185" rx="14" fill="#1E293B" stroke="#F59E0B" stroke-width="4" />
+                  <rect x="380" y="65" width="222" height="165" rx="8" fill="url(#screenGlow)" />
+                  <rect x="380" y="65" width="222" height="165" rx="8" fill="url(#scanlines)" />
+
+                  <g class="animate-glitch">
+                    <circle cx="458" cy="112" r="22" fill="#64748B" stroke="#94A3B8" stroke-width="2" />
+                    <circle cx="458" cy="112" r="12" fill="#F472B6" opacity="0.7" />
+                    <circle cx="526" cy="110" r="24" fill="#64748B" stroke="#94A3B8" stroke-width="2" />
+                    <circle cx="526" cy="110" r="13" fill="#F472B6" opacity="0.7" />
+                    <ellipse cx="492" cy="162" rx="52" ry="44" fill="#475569" />
+                    <ellipse cx="492" cy="145" rx="38" ry="32" fill="#64748B" />
+                    <circle cx="477" cy="140" r="6" fill="#EF4444" />
+                    <circle cx="508" cy="140" r="6" fill="#EF4444" />
+                    <circle cx="477" cy="140" r="2" fill="#FFF" />
+                    <circle cx="508" cy="140" r="2" fill="#FFF" />
+                    <ellipse cx="492" cy="155" rx="8" ry="5" fill="#F43F5E" />
+                    <line x1="450" y1="152" x2="476" y2="155" stroke="#CBD5E1" stroke-width="2" />
+                    <line x1="448" y1="162" x2="476" y2="160" stroke="#CBD5E1" stroke-width="2" />
+                    <line x1="508" y1="155" x2="536" y2="150" stroke="#CBD5E1" stroke-width="2" />
+                    <line x1="508" y1="160" x2="538" y2="163" stroke="#CBD5E1" stroke-width="2" />
+                    <rect x="435" y="125" width="18" height="6" fill="#22D3EE" opacity="0.8" />
+                    <rect x="528" y="168" width="22" height="7" fill="#F43F5E" opacity="0.85" />
+                    <rect x="468" y="184" width="35" height="5" fill="#FACC15" opacity="0.8" />
+                  </g>
+
+                  <rect x="428" y="84" width="130" height="118" rx="6" fill="none" stroke="#EF4444" stroke-width="2" stroke-dasharray="6 4" />
+                  <rect x="388" y="72" width="96" height="20" rx="4" fill="#EF4444" />
+                  <text x="394" y="86" fill="#FFFFFF" font-size="11" font-weight="bold">⚠ AI 雜訊破綻</text>
+
+                  <rect x="478" y="240" width="28" height="35" fill="#475569" />
+                  <rect x="445" y="272" width="94" height="10" rx="5" fill="#64748B" />
+
+                  <!-- 主角：戴偵探帽的橘貓偵探 -->
+                  <g transform="translate(165, 145)">
+                    <path d="M 35 165 Q 95 120 155 165 L 165 225 L 25 225 Z" fill="#B45309" stroke="#78350F" stroke-width="3" />
+                    <path d="M 75 142 L 95 175 L 115 142" fill="#FDE68A" />
+                    <polygon points="45,65 35,20 78,48" fill="#F97316" stroke="#9A3412" stroke-width="3" />
+                    <polygon points="145,65 155,20 112,48" fill="#F97316" stroke="#9A3412" stroke-width="3" />
+                    <ellipse cx="95" cy="95" rx="58" ry="48" fill="#FB923C" stroke="#9A3412" stroke-width="3" />
+                    <path d="M 85 52 L 85 68 M 95 49 L 95 70 M 105 52 L 105 68" stroke="#9A3412" stroke-width="4" stroke-linecap="round" />
+                    <ellipse cx="95" cy="48" rx="64" ry="12" fill="#78350F" />
+                    <path d="M 52 48 Q 95 8 138 48 Z" fill="#92400E" stroke="#451A03" stroke-width="2" />
+                    <rect x="52" y="42" width="86" height="7" fill="#F59E0B" />
+                    <circle cx="74" cy="92" r="11" fill="#FFFBEB" stroke="#0F172A" stroke-width="2" />
+                    <circle cx="77" cy="92" r="5" fill="#0F172A" />
+                    <line x1="61" y1="85" x2="87" y2="87" stroke="#9A3412" stroke-width="4" stroke-linecap="round" />
+                    <circle cx="118" cy="92" r="11" fill="#FFFBEB" stroke="#0F172A" stroke-width="2" />
+                    <circle cx="121" cy="92" r="5" fill="#0F172A" />
+                    <line x1="105" y1="87" x2="131" y2="85" stroke="#9A3412" stroke-width="4" stroke-linecap="round" />
+                    <polygon points="91,105 99,105 95,111" fill="#F43F5E" />
+                    <path d="M 82 120 Q 95 113 108 120" fill="none" stroke="#451A03" stroke-width="3" stroke-linecap="round" />
+                    <line x1="25" y1="98" x2="55" y2="102" stroke="#FFFBEB" stroke-width="2.5" stroke-linecap="round" />
+                    <line x1="25" y1="110" x2="55" y2="110" stroke="#FFFBEB" stroke-width="2.5" stroke-linecap="round" />
+                    <line x1="135" y1="102" x2="165" y2="98" stroke="#FFFBEB" stroke-width="2.5" stroke-linecap="round" />
+                    <line x1="135" y1="110" x2="165" y2="110" stroke="#FFFBEB" stroke-width="2.5" stroke-linecap="round" />
+                    <line x1="145" y1="150" x2="195" y2="105" stroke="#78350F" stroke-width="8" stroke-linecap="round" />
+                    <circle cx="218" cy="84" r="32" fill="rgba(56, 189, 248, 0.25)" stroke="#F59E0B" stroke-width="6" />
+                    <path d="M 202 68 Q 212 60 225 65" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.8" />
+                    <circle cx="145" cy="152" r="15" fill="#FB923C" stroke="#9A3412" stroke-width="2.5" />
+                  </g>
+                </svg>
+
+                <!-- 精準指向橘貓偵探的氣泡對話框（打字機動態文字） -->
+                <div class="animate-float sm:absolute sm:bottom-4 sm:left-4 sm:max-w-[330px] m-3 sm:m-0 p-3.5 sm:p-4 rounded-2xl bg-amber-50 text-slate-900 border-2 border-amber-500 shadow-xl">
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-black">貓咪偵探吐槽</span>
+                    <span class="text-[11px] text-slate-500 font-bold">● 現場鑑識中</span>
+                  </div>
+                  <p id="hero-typewriter" class="text-xs sm:text-sm font-black leading-snug text-slate-900 min-h-[40px]">
+                    「喵的咧，連這巨鼠也是 AI 生成的假貨！現在 AI 連本貓的狩獵樂趣都要搶嗎？」
+                  </p>
+                </div>
+              </div>
+
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                <span>💡 作品亮點：人機協作構圖 × 精準角色對白指向修正</span>
+                <button onclick="navigateTo('about')" class="text-amber-400 hover:underline font-bold">查看創作幕後 →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 首頁三大獨立分頁導覽入口卡片 -->
+      <section class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+        <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-800 font-black text-xs tracking-wider">
+            EXPLORE LABS // 選擇你的任務分頁
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-detective-navy">
+            三大數位識讀互動體驗區
+          </h2>
+          <p class="text-sm text-slate-600">
+            點擊下方任一任務卡片，進入獨立功能頁面展開挑戰！
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- 入口卡片 1：放大鏡找碴 -->
+          <div onclick="navigateTo('game')" class="cursor-pointer group rounded-3xl bg-white p-7 border-2 border-amber-200 hover:border-amber-500 shadow-lg hover:shadow-2xl hover:-translate-y-1.5 transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-600 text-3xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                🔍
+              </div>
+              <span class="text-xs font-mono font-bold text-amber-700">PAGE 01 // INTERACTIVE GAME</span>
+              <h3 class="text-xl font-black text-detective-navy mt-1 mb-3">
+                放大鏡找碴：AI 破綻鑑識
+              </h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                拖曳 X 光放大鏡掃描「AI 巨鼠」、「六指網紅」、「假投資直播」三大關卡，揪出隱藏破綻並取得數位韌性認證徽章！
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-slate-100 text-amber-700 font-black text-sm">
+              <span>前往遊戲頁面</span>
+              <span class="group-hover:translate-x-1.5 transition-transform">→</span>
+            </div>
+          </div>
+
+          <!-- 入口卡片 2：迷因產生器 -->
+          <div onclick="navigateTo('meme')" class="cursor-pointer group rounded-3xl bg-white p-7 border-2 border-amber-200 hover:border-amber-500 shadow-lg hover:shadow-2xl hover:-translate-y-1.5 transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-sky-500/15 text-sky-600 text-3xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                🎨
+              </div>
+              <span class="text-xs font-mono font-bold text-sky-700">PAGE 02 // MEME STUDIO</span>
+              <h3 class="text-xl font-black text-detective-navy mt-1 mb-3">
+                自製「韌性迷因」產生器
+              </h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                體驗「AI 協作＋個人詮釋」！選擇插畫模板或上傳照片，加上吐槽金句與可拖曳的偵探貼紙，一鍵下載專屬 PNG 梗圖。
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-slate-100 text-sky-700 font-black text-sm">
+              <span>前往創作工坊</span>
+              <span class="group-hover:translate-x-1.5 transition-transform">→</span>
+            </div>
+          </div>
+
+          <!-- 入口卡片 3：創作幕後與防偽心法 -->
+          <div onclick="navigateTo('about')" class="cursor-pointer group rounded-3xl bg-white p-7 border-2 border-amber-200 hover:border-amber-500 shadow-lg hover:shadow-2xl hover:-translate-y-1.5 transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-600 text-3xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                🧠
+              </div>
+              <span class="text-xs font-mono font-bold text-emerald-700">PAGE 03 // STORY & GUIDE</span>
+              <h3 class="text-xl font-black text-detective-navy mt-1 mb-3">
+                創作幕後與防偽 3 步驟
+              </h3>
+              <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                揭開作品說明書中的創作動機、人機協作三階段拆解（含人工修正對話框指向細節），以及日常防詐識讀檢查清單。
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-slate-100 text-emerald-700 font-black text-sm">
+              <span>閱讀創作理念</span>
+              <span class="group-hover:translate-x-1.5 transition-transform">→</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 頁面 2：放大鏡找碴（獨立互動遊戲頁） ==================== -->
+    <div id="page-game" class="page-view hidden">
+      <section class="py-10 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <button onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-detective-navy font-bold text-xs sm:text-sm transition-colors shadow-sm">
+            <span>← 返回案發現場首頁</span>
+          </button>
+          <span class="px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-800 font-black text-xs tracking-wider uppercase">
+            INTERACTIVE LAB 01 // 數位鑑識實戰獨立頁面
+          </span>
+        </div>
+
+        <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
+          <h2 class="text-2xl sm:text-4xl font-black text-detective-navy">
+            🔍 貓咪偵探的放大鏡：AI 破綻找碴
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600">
+            移動滑鼠（或手指滑動）使用<strong>X光鑑識放大鏡</strong>掃描可疑畫面，找出隱藏在每個關卡中的 <strong class="text-amber-700">3 個 AI 偽造破綻</strong>並點擊標記！
+          </p>
+        </div>
+
+        <!-- 關卡切換器與進度條 -->
+        <div class="bg-white rounded-3xl shadow-xl border-2 border-amber-200 p-4 sm:p-8">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-slate-200">
+            <!-- 關卡按鈕 -->
+            <div class="flex flex-wrap items-center justify-center gap-2" id="level-tabs">
+              <button onclick="selectLevel(0)" class="level-tab px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all bg-detective-navy text-amber-400 shadow-md" data-level="0">
+                關卡 1：神秘的 AI 巨鼠
+              </button>
+              <button onclick="selectLevel(1)" class="level-tab px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all bg-slate-100 text-slate-600 hover:bg-amber-100" data-level="1">
+                關卡 2：網紅六指自拍
+              </button>
+              <button onclick="selectLevel(2)" class="level-tab px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all bg-slate-100 text-slate-600 hover:bg-amber-100" data-level="2">
+                關卡 3：假專家投資直播
+              </button>
+            </div>
+
+            <!-- 尋獲進度顯示 -->
+            <div class="flex items-center gap-3 bg-amber-50 px-4 py-2 rounded-2xl border border-amber-300">
+              <span class="text-xs font-bold text-slate-600">本關破綻進度：</span>
+              <div class="flex items-center gap-1.5" id="clue-dots">
+                <span class="w-4 h-4 rounded-full bg-slate-300"></span>
+                <span class="w-4 h-4 rounded-full bg-slate-300"></span>
+                <span class="w-4 h-4 rounded-full bg-slate-300"></span>
+              </div>
+              <span id="clue-count-text" class="text-sm font-black text-amber-700">0 / 3</span>
+            </div>
+          </div>
+
+          <!-- 遊戲主舞台：雙層疊加 + 圓形放大鏡遮罩 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-start">
+            <!-- 左側：互動鑑識畫布 -->
+            <div class="lg:col-span-8">
+              <div id="magnifier-stage" class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-slate-900 border-4 border-detective-navy shadow-inner cursor-crosshair">
+                <canvas id="canvas-normal" class="absolute inset-0 w-full h-full block"></canvas>
+                <canvas id="canvas-xray" class="absolute inset-0 w-full h-full block pointer-events-none" style="clip-path: circle(0px at 50% 50%);"></canvas>
+
+                <!-- 放大鏡外框視覺圈 -->
+                <div id="magnifier-ring" class="pointer-events-none absolute w-36 h-36 -ml-18 -mt-18 rounded-full border-4 border-amber-400 shadow-[0_0_25px_rgba(245,158,11,0.7)] hidden flex items-center justify-center">
+                  <div class="w-full h-full rounded-full border border-cyan-300/60 animate-ping opacity-20"></div>
+                  <span class="absolute -bottom-6 bg-detective-navy text-amber-400 text-[10px] font-mono font-bold px-2 py-0.5 rounded shadow">
+                    AI SCANNER
+                  </span>
+                </div>
+
+                <!-- 已找到破綻的標記圖釘容器 -->
+                <div id="found-markers-layer" class="absolute inset-0 pointer-events-none"></div>
+
+                <!-- 操作提示浮層 -->
+                <div id="stage-hint" class="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/40 backdrop-blur-[1px] transition-opacity duration-300">
+                  <div class="px-5 py-3 rounded-2xl bg-detective-navy/95 border-2 border-amber-400 text-white text-center shadow-2xl">
+                    <p class="text-sm sm:text-base font-black text-amber-300">👆 在畫面上移動滑鼠或手指</p>
+                    <p class="text-xs text-slate-300 mt-1">啟動放大鏡透視 AI 破綻，找到後直接點擊標記！</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+                <span>💡 提示：放大鏡掃過可疑部位時會出現紅色警示框，點擊即可鑑識！</span>
+                <button onclick="resetCurrentLevel()" class="text-amber-700 hover:text-amber-900 font-bold underline">
+                  重新檢視本關
+                </button>
+              </div>
+            </div>
+
+            <!-- 右側：鑑識報告與媒體識讀小知識面板 -->
+            <div class="lg:col-span-4 space-y-4">
+              <div class="p-5 rounded-2xl bg-detective-navy text-white border border-slate-700">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-mono text-amber-400 font-bold" id="level-case-id">CASE FILE #01</span>
+                  <span class="text-xs text-slate-400" id="total-cleared-badge">已破關：0 / 3 關</span>
+                </div>
+                <h3 class="text-lg font-black text-white mb-1" id="level-title">神秘的 AI 巨鼠目擊照</h3>
+                <p class="text-xs text-slate-300 leading-relaxed" id="level-desc">
+                  社群瘋傳廚房出現跟貓一樣大的巨鼠！請用放大鏡檢查巨鼠身上的不自然破綻。
+                </p>
+              </div>
+
+              <!-- 線索列表 -->
+              <div class="space-y-2.5" id="clue-cards-container"></div>
+
+              <!-- 全破關認證大師徽章 -->
+              <div id="master-badge-box" class="hidden p-5 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 text-slate-950 shadow-xl border-2 border-amber-200 text-center space-y-2">
+                <div class="text-4xl">🏆🐱🔍</div>
+                <div class="inline-block px-3 py-0.5 rounded-full bg-slate-950 text-amber-400 text-[11px] font-black">
+                  2026 韌性不NG 認證合格
+                </div>
+                <h4 class="text-lg font-black leading-tight">
+                  貓咪偵探級數位韌性大師
+                </h4>
+                <p class="text-xs font-bold text-slate-900/90">
+                  太神啦！你已成功識破所有 AI 偽造破綻，具備火眼金睛的媒體識讀力！
+                </p>
+                <div class="pt-2">
+                  <button onclick="navigateTo('meme')" class="px-4 py-2 rounded-xl bg-slate-950 text-amber-400 text-xs font-black hover:bg-slate-800 transition-colors">
+                    去製作專屬迷因慶祝 →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 頁面 3：迷因產生器（獨立創作工坊頁） ==================== -->
+    <div id="page-meme" class="page-view hidden">
+      <section class="py-10 sm:py-16 bg-detective-navy text-white min-h-[calc(100vh-140px)]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <button onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-300 font-bold text-xs sm:text-sm transition-colors">
+              <span>← 返回案發現場首頁</span>
+            </button>
+            <span class="px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-xs tracking-wider">
+              INTERACTIVE LAB 02 // AI 協作 × 個人詮釋獨立頁面
+            </span>
+          </div>
+
+          <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
+            <h2 class="text-2xl sm:text-4xl font-black text-white">
+              🎨 自製「韌性迷因」產生器
+            </h2>
+            <p class="text-sm sm:text-base text-slate-300">
+              呼應「人機協作＋個人詮釋」精神！選擇幽默插畫底圖或上傳照片，輸入你的防詐/識讀吐槽金句，一鍵下載專屬梗圖分享！
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- 左側：即時 Canvas 畫布預覽 -->
+            <div class="lg:col-span-7 flex flex-col items-center">
+              <div class="w-full max-w-[540px] rounded-3xl bg-slate-800 p-3 sm:p-4 border-2 border-amber-500/50 shadow-2xl">
+                <canvas id="meme-canvas" width="600" height="600" class="w-full h-auto rounded-2xl bg-slate-900 block shadow-inner"></canvas>
+              </div>
+
+              <div class="mt-5 flex flex-wrap items-center justify-center gap-3 w-full max-w-[540px]">
+                <button onclick="downloadMeme()" class="flex-1 sm:flex-none px-7 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-amber-500/25 transition-all flex items-center justify-center gap-2 active:scale-95">
+                  <span>⬇️ 下載 PNG 梗圖</span>
+                </button>
+                <button onclick="clearStickers()" class="px-5 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm transition-all">
+                  清除貼紙
+                </button>
+              </div>
+              <p class="text-xs text-slate-400 mt-2.5 text-center">
+                💡 小技巧：加入貼紙後，可直接在畫布上<strong>拖曳移動貼紙位置</strong>（就像修正 AI 對話框一樣精準！）
+              </p>
+            </div>
+
+            <!-- 右側：控制面板 -->
+            <div class="lg:col-span-5 bg-slate-800/90 border border-slate-700 rounded-3xl p-5 sm:p-6 space-y-5 shadow-xl">
+              <!-- 步驟 1：選擇底圖或上傳 -->
+              <div>
+                <label class="block text-xs font-black text-amber-400 uppercase tracking-wider mb-2.5">
+                  1. 選擇迷因底圖模板 或 上傳圖片
+                </label>
+                <div class="grid grid-cols-2 gap-2 mb-3" id="template-buttons">
+                  <button onclick="setMemeTemplate(0)" class="tpl-btn px-3 py-2.5 rounded-xl text-xs font-black text-left bg-amber-500 text-slate-950 transition-all" data-tpl="0">
+                    🐱 貓咪偵探驚訝臉
+                  </button>
+                  <button onclick="setMemeTemplate(1)" class="tpl-btn px-3 py-2.5 rounded-xl text-xs font-black text-left bg-slate-700 text-slate-200 hover:bg-slate-600 transition-all" data-tpl="1">
+                    🪷 長輩早安圖反諷版
+                  </button>
+                  <button onclick="setMemeTemplate(2)" class="tpl-btn px-3 py-2.5 rounded-xl text-xs font-black text-left bg-slate-700 text-slate-200 hover:bg-slate-600 transition-all" data-tpl="2">
+                    🤖 人類對決 AI 機器人
+                  </button>
+                  <button onclick="setMemeTemplate(3)" class="tpl-btn px-3 py-2.5 rounded-xl text-xs font-black text-left bg-slate-700 text-slate-200 hover:bg-slate-600 transition-all" data-tpl="3">
+                    📱 被演算法綁架的腦袋
+                  </button>
+                </div>
+
+                <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-amber-400/50 hover:border-amber-400 bg-slate-900/60 text-amber-300 text-xs font-bold cursor-pointer transition-colors">
+                  <span>📁 上傳自己的本地圖片 (JPG / PNG)</span>
+                  <input type="file" id="meme-upload" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+                </label>
+              </div>
+
+              <!-- 步驟 2：輸入上下文字 -->
+              <div class="space-y-3">
+                <label class="block text-xs font-black text-amber-400 uppercase tracking-wider">
+                  2. 輸入你的識讀吐槽對白
+                </label>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-1">上方標題文字</span>
+                  <input type="text" id="meme-top-text" value="看到群組瘋傳「震驚！專家說…」" oninput="renderMeme()" maxlength="28"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 focus:border-amber-400 focus:outline-none text-white text-sm font-bold" />
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-1">下方吐槽文字</span>
+                  <input type="text" id="meme-bottom-text" value="貓咪偵探：先查證，別急著轉傳！" oninput="renderMeme()" maxlength="32"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-600 focus:border-amber-400 focus:outline-none text-white text-sm font-bold" />
+                </div>
+              </div>
+
+              <!-- 步驟 3：文字配色與大小 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <span class="text-xs font-black text-amber-400 block mb-2">3. 文字樣式</span>
+                  <div class="flex gap-2" id="text-style-btns">
+                    <button onclick="setTextStyle('white-stroke')" class="style-btn flex-1 py-2 rounded-lg text-xs font-black bg-amber-500 text-slate-950" data-style="white-stroke">
+                      白字黑邊
+                    </button>
+                    <button onclick="setTextStyle('yellow-stroke')" class="style-btn flex-1 py-2 rounded-lg text-xs font-black bg-slate-700 text-amber-300" data-style="yellow-stroke">
+                      黃字黑邊
+                    </button>
+                    <button onclick="setTextStyle('black-box')" class="style-btn flex-1 py-2 rounded-lg text-xs font-black bg-slate-700 text-white" data-style="black-box">
+                      黑字白底
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-black text-amber-400 mb-2">
+                    <span>字體大小</span>
+                    <span id="font-size-label">36px</span>
+                  </div>
+                  <input type="range" id="meme-font-size" min="24" max="54" value="36" oninput="updateFontSize(this.value)"
+                    class="w-full accent-amber-500 cursor-pointer" />
+                </div>
+              </div>
+
+              <!-- 步驟 4：貼紙裝飾 -->
+              <div>
+                <span class="block text-xs font-black text-amber-400 uppercase tracking-wider mb-2">
+                  4. 點擊加入偵探貼紙（可拖曳移動）
+                </span>
+                <div class="grid grid-cols-4 gap-2">
+                  <button onclick="addSticker('🔍', '放大鏡')" class="py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 text-center transition-all active:scale-95">
+                    <span class="text-xl block">🔍</span>
+                    <span class="text-[11px] font-bold text-slate-300">放大鏡</span>
+                  </button>
+                  <button onclick="addSticker('NG', 'NG印章')" class="py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 text-center transition-all active:scale-95">
+                    <span class="inline-block px-1.5 py-0.5 rounded bg-rose-600 text-white font-black text-xs">NG!</span>
+                    <span class="text-[11px] font-bold text-slate-300 block mt-1">NG印章</span>
+                  </button>
+                  <button onclick="addSticker('🎩', '偵探帽')" class="py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 text-center transition-all active:scale-95">
+                    <span class="text-xl block">🎩</span>
+                    <span class="text-[11px] font-bold text-slate-300">偵探帽</span>
+                  </button>
+                  <button onclick="addSticker('⚠️', 'AI警告')" class="py-2.5 px-2 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-700 text-center transition-all active:scale-95">
+                    <span class="text-xl block">⚠️</span>
+                    <span class="text-[11px] font-bold text-slate-300">AI警告</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 頁面 4：創作幕後與防偽心法（獨立說明頁） ==================== -->
+    <div id="page-about" class="page-view hidden">
+      <section class="py-10 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <button onclick="navigateTo('home')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-detective-navy font-bold text-xs sm:text-sm transition-colors shadow-sm">
+            <span>← 返回案發現場首頁</span>
+          </button>
+          <span class="px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-800 font-black text-xs tracking-wider">
+            BEHIND THE SCENES // 作品說明書與防偽心法
+          </span>
+        </div>
+
+        <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
+          <h2 class="text-2xl sm:text-4xl font-black text-detective-navy">
+            🧠 創作理念、人機協作與防偽心法
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600">
+            好的 AI 創作不是一鍵生成就交差，而是結合人類洞察、幽默敘事與細膩後製的「人機協作」成果。
+          </p>
+        </div>
+
+        <!-- 創作動機與創作精神雙欄卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+          <div class="rounded-3xl bg-white p-7 border-2 border-amber-200 shadow-lg space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black">
+              💡 創作動機
+            </div>
+            <h3 class="text-xl font-black text-detective-navy">
+              用「寵物反差幽默」打破防詐說教疲乏
+            </h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              隨著生成式 AI 與深偽（Deepfake）技術普及，假新聞、假專家直播與合成影像充斥社群。傳統的政令宣導往往較為嚴肅，容易讓大眾滑過忽略；因此我們以大眾最喜愛的「貓咪」化身偵探，讓貓咪親自吐槽螢幕上的 AI 假巨鼠，用會心一笑的方式喚起大眾對「影音真偽」的警覺。
+            </p>
+          </div>
+
+          <div class="rounded-3xl bg-white p-7 border-2 border-amber-200 shadow-lg space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-black">
+              🛡️ 創作精神
+            </div>
+            <h3 class="text-xl font-black text-detective-navy">
+              科技工具賦能 × 人類主導詮釋的「數位韌性」
+            </h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              面對 AI 時代，真正的「韌性不 NG」並非排斥新科技，而是具備駕馭 AI 與辨識真偽的能力。本作品從腳本發想、AI 生成視覺元素，到人工介入修正對話框指向與排版，完整體現「人機協作＋個人詮釋」的核心精神，並延伸打造此互動網站讓觀眾親手體驗。
+            </p>
+          </div>
+        </div>
+
+        <!-- 人機協作 3 步驟拆解卡片 -->
+        <h3 class="text-xl font-black text-detective-navy mb-5 flex items-center gap-2">
+          <span>⚙️ 人機協作三階段製作拆解</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+          <!-- Step 1 -->
+          <div class="relative rounded-3xl bg-white p-6 sm:p-7 border-2 border-amber-200 shadow-lg hover:-translate-y-1 transition-transform">
+            <div class="w-12 h-12 rounded-2xl bg-detective-navy text-amber-400 font-black text-xl flex items-center justify-center mb-4 shadow">
+              01
+            </div>
+            <h4 class="text-lg font-black text-detective-navy mb-2">
+              人類原創腳本發想
+            </h4>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              設定「貓咪偵探遇上 AI 巨鼠」的反差喜劇，撰寫貼近台灣網路用語的吐槽對白：「喵的咧，連這巨鼠也是 AI 生成的假貨！現在 AI 連本貓的狩獵樂趣都要搶嗎？」
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="relative rounded-3xl bg-white p-6 sm:p-7 border-2 border-amber-200 shadow-lg hover:-translate-y-1 transition-transform">
+            <div class="w-12 h-12 rounded-2xl bg-detective-navy text-amber-400 font-black text-xl flex items-center justify-center mb-4 shadow">
+              02
+            </div>
+            <h4 class="text-lg font-black text-detective-navy mb-2">
+              AI 輔助生成視覺素材
+            </h4>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              透過精準提示詞（Prompt）與多次迭代，生成戴偵探帽的橘貓無奈神情與雙螢幕鑑識場景，並在螢幕中的巨鼠刻意保留數位雜訊感，作為視覺破綻線索。
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="relative rounded-3xl bg-amber-50 p-6 sm:p-7 border-2 border-amber-400 shadow-lg hover:-translate-y-1 transition-transform">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-slate-950 font-black text-xl flex items-center justify-center mb-4 shadow">
+              03
+            </div>
+            <div class="inline-block px-2.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[11px] font-black mb-1">
+              關鍵人工後製修正
+            </div>
+            <h4 class="text-lg font-black text-detective-navy mb-2">
+              人工修正對話框指向與排版
+            </h4>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              AI 生成漫畫常出現「對話框尾巴指錯對象」或繁體中文字體變形的通病。我們透過人工精修與去背重組，將氣泡尾巴精準對回貓咪偵探身上，確保笑點與閱讀動線 100% 準確！
+            </p>
+          </div>
+        </div>
+
+        <!-- 日常防偽 3 步驟 -->
+        <div class="rounded-3xl bg-detective-navy text-white p-6 sm:p-10 border-2 border-amber-500/40 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-black">
+              日常媒體識讀錦囊
+            </span>
+            <h3 class="text-2xl sm:text-3xl font-black text-white leading-snug">
+              面對可疑影音，貓咪偵探的「防偽 3 步驟」
+            </h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              記住這三招，在滑手機的 3 秒鐘內多一分警覺，讓假訊息與深偽詐騙在你這裡止步！
+            </p>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button onclick="navigateTo('game')" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition-colors">
+                立即實戰演練 →
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-5 rounded-2xl bg-slate-800/90 border border-slate-700 space-y-2">
+              <div class="text-2xl">🔎</div>
+              <h4 class="font-black text-amber-400 text-base">1. 看細節破綻</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                觀察手指關節、背景文字是否扭曲、光影邊緣是否有數位雜訊或嘴型對不上。
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-800/90 border border-slate-700 space-y-2">
+              <div class="text-2xl">🧭</div>
+              <h4 class="font-black text-amber-400 text-base">2. 查來源出處</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                善用事實查核中心、以圖搜圖或官方管道交叉比對，不輕信來路不明的「內部消息」。
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-800/90 border border-slate-700 space-y-2">
+              <div class="text-2xl">⏸️</div>
+              <h4 class="font-black text-amber-400 text-base">3. 冷靜不急轉傳</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                越是令人震驚、憤怒或強調「快轉發」的貼文，越要先停下來深呼吸查證。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== 6. 頁尾 ==================== -->
+  <footer class="bg-slate-950 text-slate-400 py-10 px-4 border-t border-slate-800 text-center space-y-2">
+    <div class="flex items-center justify-center gap-2 text-amber-400 font-black text-sm">
+      <span>🐱🔍 2026 韌性不NG｜貓咪偵探的數位識讀實驗室</span>
+    </div>
+    <p class="text-xs text-slate-400">
+      2026 韌性不NG 迷因梗圖徵件參賽延伸作品
+    </p>
+    <p class="text-[11px] text-slate-500">
+      結合數位媒體識讀教育、互動鑑識遊戲與人機協作創作展示
+    </p>
+  </footer>
+
+  <!-- 自訂 Toast 提示訊息框（取代 alert） -->
+  <div id="toast-box" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="px-5 py-3 rounded-2xl bg-detective-navy border-2 border-amber-400 text-white shadow-2xl flex items-center gap-2.5 text-sm font-bold">
+      <span id="toast-icon">✨</span>
+      <span id="toast-msg">提示訊息</span>
+    </div>
+  </div>
+
+  <!-- ==================== JavaScript 互動邏輯 ==================== -->
+  <script>
+    // -------------------- 多分頁視圖路由管理 (SPA Router) --------------------
+    const VALID_PAGES = ['home', 'game', 'meme', 'about'];
+    let currentPage = 'home';
+
+    function navigateTo(pageName, updateHash = true) {
+      if (!VALID_PAGES.includes(pageName)) pageName = 'home';
+      currentPage = pageName;
+
+      // 1. 隱藏所有分頁，僅顯示目標分頁
+      VALID_PAGES.forEach(p => {
+        const el = document.getElementById(`page-${p}`);
+        if (el) {
+          if (p === pageName) {
+            el.classList.remove('hidden');
+            // 重新觸發淡入動畫
+            el.classList.remove('page-view');
+            void el.offsetWidth;
+            el.classList.add('page-view');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      // 2. 更新頂部導覽列（桌機與手機）按鈕 Active 樣式
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.page === pageName;
+        if (btn.closest('#mobile-menu')) {
+          btn.className = isActive
+            ? 'nav-btn w-full text-left px-4 py-3 rounded-xl font-black text-sm transition-all block bg-amber-500 text-slate-950 shadow'
+            : 'nav-btn w-full text-left px-4 py-3 rounded-xl font-bold text-sm transition-all block text-slate-200 hover:bg-slate-800';
+        } else {
+          btn.className = isActive
+            ? 'nav-btn px-3.5 py-2 rounded-xl font-black transition-all bg-amber-500 text-slate-950 shadow-md'
+            : 'nav-btn px-3.5 py-2 rounded-xl font-bold transition-all text-slate-200 hover:text-amber-400 hover:bg-slate-800/70';
+        }
+      });
+
+      // 3. 若手機選單為開啟狀態則自動收合
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+        mobileMenu.classList.add('hidden');
+      }
+
+      // 4. 同步更新網址 Hash（支援瀏覽器上一頁/下一頁）
+      if (updateHash && window.location.hash !== `#${pageName}`) {
+        history.pushState(null, '', `#${pageName}`);
+      }
+
+      // 5. 自動捲動至頁面頂部
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // 6. 關鍵修正：切換到遊戲頁或迷因產生器頁時，重新計算 Canvas 尺寸（避免隱藏狀態下寬高為 0）
+      if (pageName === 'game') {
+        requestAnimationFrame(() => {
+          resizeGameCanvases();
+          updateLevelUI();
+        });
+      } else if (pageName === 'meme') {
+        requestAnimationFrame(() => {
+          renderMeme();
+        });
+      }
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // 監聽瀏覽器上一頁 / 下一頁 (hashchange)
+    window.addEventListener('hashchange', () => {
+      const hashPage = window.location.hash.replace('#', '');
+      navigateTo(hashPage || 'home', false);
+    });
+
+    // 首頁對話框打字機效果
+    function startHeroTypewriter() {
+      const target = document.getElementById('hero-typewriter');
+      if (!target) return;
+      const fullText = '「喵的咧，連這巨鼠也是 AI 生成的假貨！現在 AI 連本貓的狩獵樂趣都要搶嗎？」';
+      target.textContent = '';
+      let idx = 0;
+      const timer = setInterval(() => {
+        target.textContent += fullText[idx];
+        idx++;
+        if (idx >= fullText.length) clearInterval(timer);
+      }, 45);
+    }
+
+    // -------------------- 共用 Toast 提示工具 --------------------
+    let toastTimer = null;
+    function showToast(msg, icon = '🐱') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      box.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-4');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 模組一：「貓咪偵探的放大鏡」AI 破綻找碴小遊戲
+    // =========================================================================
+    const LEVELS = [
+      {
+        id: 'CASE FILE #01',
+        title: '神秘的 AI 巨鼠目擊照',
+        desc: '網路瘋傳「深夜廚房拍到跟貓一樣大的巨鼠」！用放大鏡掃描畫面，找出 3 個 AI 生成的破綻。',
+        hotspots: [
+          {
+            id: 0,
+            x: 0.48, y: 0.36, r: 0.08,
+            title: '光影不自然與數位雜訊',
+            detail: '巨鼠眼部發出不自然的紅光，且毛髮邊緣出現明顯的色彩方塊雜訊（Glitch Artifacts）。'
+          },
+          {
+            id: 1,
+            x: 0.72, y: 0.68, r: 0.08,
+            title: '物體透視與陰影缺失',
+            detail: '巨鼠體型龐大，但磁磚地面卻沒有對應的投射陰影，屬於典型的 AI 合成透視錯誤。'
+          },
+          {
+            id: 2,
+            x: 0.22, y: 0.25, r: 0.08,
+            title: '背景文字扭曲變形',
+            detail: '後方冰箱貼紙與日曆上的中文字筆畫融化扭曲，這是 AI 繪圖常見的文字生成缺陷。'
+          }
+        ]
+      },
+      {
+        id: 'CASE FILE #02',
+        title: '網紅的「六根手指」咖啡廳自拍',
+        desc: '號稱「零修圖純天然女神」的下午茶打卡照，放大鏡底下似乎藏著人體工學奇蹟？',
+        hotspots: [
+          {
+            id: 0,
+            x: 0.42, y: 0.56, r: 0.08,
+            title: '手部關節結構異常（六指怪手）',
+            detail: '握著咖啡杯的右手竟然長出了 6 根手指，且指節彎曲角度違反人體解剖構造。'
+          },
+          {
+            id: 1,
+            x: 0.76, y: 0.34, r: 0.08,
+            title: '背景路人五官融化',
+            detail: '咖啡廳窗外的路人臉部五官糊成一團，AI 在處理遠景人物時經常出現細節崩壞。'
+          },
+          {
+            id: 2,
+            x: 0.24, y: 0.68, r: 0.08,
+            title: '耳環與髮絲懸空斷裂',
+            detail: '左側垂墜的耳環沒有連接耳朵，髮絲也憑空消失在肩膀上方，缺乏物理連貫性。'
+          }
+        ]
+      },
+      {
+        id: 'CASE FILE #03',
+        title: '假專家「穩賺不賠」投資直播截圖',
+        desc: '詐騙集團利用深偽換臉冒充財經名嘴開直播！快用放大鏡揪出 3 個深偽（Deepfake）馬腳。',
+        hotspots: [
+          {
+            id: 0,
+            x: 0.48, y: 0.42, r: 0.08,
+            title: '臉部邊緣模糊與嘴型不自然',
+            detail: '下巴輪廓與脖子交界處有明顯的塗抹痕跡，且說話時牙齒呈一整排白色方塊。'
+          },
+          {
+            id: 1,
+            x: 0.80, y: 0.22, r: 0.08,
+            title: '電視台 LOGO 與跑馬燈亂碼',
+            detail: '右上角新聞台標誌變形，下方跑馬燈出現不存在的造字，明顯是偽造截圖。'
+          },
+          {
+            id: 2,
+            x: 0.22, y: 0.72, r: 0.08,
+            title: '領帶花紋與麥克風不對稱',
+            detail: '西裝領帶左右兩側花紋完全不連貫，領夾甚至直接嵌入布料紋理中。'
+          }
+        ]
+      }
+    ];
+
+    let currentLevelIdx = 0;
+    let foundState = [
+      [false, false, false],
+      [false, false, false],
+      [false, false, false]
+    ];
+    let magnifierPos = { x: -200, y: -200, active: false };
+
+    const stageEl = document.getElementById('magnifier-stage');
+    const canvasNormal = document.getElementById('canvas-normal');
+    const canvasXray = document.getElementById('canvas-xray');
+    const magnifierRing = document.getElementById('magnifier-ring');
+    const foundMarkersLayer = document.getElementById('found-markers-layer');
+    const stageHint = document.getElementById('stage-hint');
+
+    function resizeGameCanvases() {
+      const rect = stageEl.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      [canvasNormal, canvasXray].forEach(c => {
+        c.width = rect.width * dpr;
+        c.height = rect.height * dpr;
+        const ctx = c.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+      drawLevelScenes();
+      renderFoundMarkers();
+    }
+
+    // 繪製三個關卡的「正常層」與「X光透視層」
+    function drawLevelScenes() {
+      const w = stageEl.clientWidth;
+      const h = stageEl.clientHeight;
+      const ctxN = canvasNormal.getContext('2d');
+      const ctxX = canvasXray.getContext('2d');
+
+      ctxN.clearRect(0, 0, w, h);
+      ctxX.clearRect(0, 0, w, h);
+
+      if (currentLevelIdx === 0) {
+        drawLevel1(ctxN, w, h, false);
+        drawLevel1(ctxX, w, h, true);
+      } else if (currentLevelIdx === 1) {
+        drawLevel2(ctxN, w, h, false);
+        drawLevel2(ctxX, w, h, true);
+      } else {
+        drawLevel3(ctxN, w, h, false);
+        drawLevel3(ctxX, w, h, true);
+      }
+
+      // 在 X 光層加上鑑識網格與紅色破綻標靶提示
+      drawXrayOverlay(ctxX, w, h);
+    }
+
+    // 關卡 1 繪圖：神秘 AI 巨鼠
+    function drawLevel1(ctx, w, h, isXray) {
+      // 廚房背景
+      ctx.fillStyle = isXray ? '#042f2e' : '#1e293b';
+      ctx.fillRect(0, 0, w, h * 0.68);
+      // 磁磚地板
+      ctx.fillStyle = isXray ? '#022c22' : '#334155';
+      ctx.fillRect(0, h * 0.68, w, h * 0.32);
+
+      // 磁磚格線
+      ctx.strokeStyle = isXray ? 'rgba(45,212,191,0.25)' : 'rgba(148,163,184,0.2)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo((w / 8) * i, h * 0.68);
+        ctx.lineTo((w / 8) * i + (i - 4) * 18, h);
+        ctx.stroke();
+      }
+
+      // 左後方冰箱與日曆（破綻3位置：x:0.22, y:0.25）
+      ctx.fillStyle = isXray ? '#0f766e' : '#475569';
+      ctx.fillRect(w * 0.1, h * 0.12, w * 0.22, h * 0.56);
+      ctx.fillStyle = isXray ? '#fef08a' : '#f8fafc';
+      ctx.fillRect(w * 0.16, h * 0.18, w * 0.11, h * 0.14);
+      ctx.fillStyle = isXray ? '#ef4444' : '#334155';
+      ctx.font = `bold ${Math.max(10, w * 0.018)}px monospace`;
+      ctx.fillText(isXray ? '月曆: 2026年14月?!' : '2026 曆', w * 0.17, h * 0.24);
+      ctx.fillText(isXray ? '文字結構崩壞' : '大吉大利', w * 0.17, h * 0.29);
+
+      // 巨鼠（破綻1位置：x:0.48, y:0.36）
+      const rx = w * 0.52, ry = h * 0.54;
+      // 尾巴
+      ctx.strokeStyle = isXray ? '#f43f5e' : '#f472b6';
+      ctx.lineWidth = w * 0.014;
+      ctx.beginPath();
+      ctx.moveTo(rx + w * 0.14, ry + h * 0.05);
+      ctx.quadraticCurveTo(rx + w * 0.28, ry - h * 0.05, rx + w * 0.25, ry + h * 0.14);
+      ctx.stroke();
+
+      // 巨鼠身體
+      ctx.fillStyle = isXray ? '#115e59' : '#64748b';
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, w * 0.16, h * 0.18, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 巨鼠頭部與耳朵
+      ctx.beginPath();
+      ctx.ellipse(rx - w * 0.09, ry - h * 0.08, w * 0.09, h * 0.11, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(rx - w * 0.08, ry - h * 0.19, w * 0.042, 0, Math.PI * 2);
+      ctx.arc(rx - w * 0.01, ry - h * 0.17, w * 0.042, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 巨鼠眼睛（X光下揭露紅光與雜訊）
+      ctx.fillStyle = isXray ? '#ef4444' : '#0f172a';
+      ctx.beginPath();
+      ctx.arc(rx - w * 0.12, ry - h * 0.10, w * 0.012, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isXray) {
+        // 數位雜訊方塊
+        ctx.fillStyle = '#22d3ee';
+        ctx.fillRect(rx - w * 0.14, ry - h * 0.16, w * 0.05, h * 0.02);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(rx - w * 0.06, ry - h * 0.06, w * 0.06, h * 0.025);
+        // 破綻2：地面無陰影標示 (x:0.72, y:0.68)
+        ctx.strokeStyle = '#facc15';
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(w * 0.62, h * 0.62, w * 0.2, h * 0.12);
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#facc15';
+        ctx.font = `bold ${Math.max(11, w * 0.018)}px sans-serif`;
+        ctx.fillText('NO SHADOW 缺失陰影', w * 0.63, h * 0.69);
+      }
+    }
+
+    // 關卡 2 繪圖：網紅六指自拍
+    function drawLevel2(ctx, w, h, isXray) {
+      // 咖啡廳暖色背景
+      ctx.fillStyle = isXray ? '#1e1b4b' : '#fef3c7';
+      ctx.fillRect(0, 0, w, h);
+
+      // 窗戶與窗外路人（破綻2：x:0.76, y:0.34）
+      ctx.fillStyle = isXray ? '#312e81' : '#bae6fd';
+      ctx.fillRect(w * 0.64, h * 0.12, w * 0.26, h * 0.44);
+      // 路人輪廓
+      ctx.fillStyle = isXray ? '#f43f5e' : '#64748b';
+      ctx.beginPath();
+      ctx.arc(w * 0.76, h * 0.30, w * 0.032, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(w * 0.73, h * 0.34, w * 0.06, h * 0.14);
+      if (isXray) {
+        ctx.fillStyle = '#fef08a';
+        ctx.font = `bold ${Math.max(10, w * 0.017)}px sans-serif`;
+        ctx.fillText('路人五官融化!', w * 0.69, h * 0.23);
+      }
+
+      // 人物肩膀與臉部
+      ctx.fillStyle = isXray ? '#4338ca' : '#fb7185';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.42, h * 0.85, w * 0.24, h * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 頭髮
+      ctx.fillStyle = isXray ? '#1e293b' : '#451a03';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.42, h * 0.42, w * 0.14, h * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 臉龐
+      ctx.fillStyle = isXray ? '#c7d2fe' : '#fed7aa';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.42, h * 0.40, w * 0.095, h * 0.13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 破綻3：左側懸空耳環（x:0.24, y:0.68）
+      ctx.strokeStyle = isXray ? '#facc15' : '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(w * 0.25, h * 0.66, w * 0.022, 0, Math.PI * 2);
+      ctx.stroke();
+      if (isXray) {
+        ctx.fillStyle = '#facc15';
+        ctx.font = `bold ${Math.max(10, w * 0.017)}px sans-serif`;
+        ctx.fillText('耳環懸空斷裂', w * 0.16, h * 0.74);
+      }
+
+      // 咖啡杯與六根手指（破綻1：x:0.42, y:0.56）
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(w * 0.43, h * 0.50, w * 0.10, h * 0.15);
+      // 畫 6 根手指！
+      ctx.fillStyle = isXray ? '#ef4444' : '#fdba74';
+      for (let f = 0; f < 6; f++) {
+        ctx.beginPath();
+        ctx.roundRect(w * 0.40, h * (0.50 + f * 0.023), w * 0.055, h * 0.017, 6);
+        ctx.fill();
+      }
+      if (isXray) {
+        ctx.fillStyle = '#fef08a';
+        ctx.font = `bold ${Math.max(11, w * 0.018)}px sans-serif`;
+        ctx.fillText('⚠ 偵測到 6 根手指!', w * 0.34, h * 0.47);
+      }
+    }
+
+    // 關卡 3 繪圖：假專家投資直播截圖
+    function drawLevel3(ctx, w, h, isXray) {
+      // 直播攝影棚深藍背景
+      ctx.fillStyle = isXray ? '#090d16' : '#0f172a';
+      ctx.fillRect(0, 0, w, h);
+
+      // 右上角電視台假 LOGO（破綻2：x:0.80, y:0.22）
+      ctx.fillStyle = isXray ? '#ef4444' : '#dc2626';
+      ctx.fillRect(w * 0.72, h * 0.14, w * 0.18, h * 0.11);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.max(11, w * 0.02)}px monospace`;
+      ctx.fillText(isXray ? 'TVB@#亂碼台' : '財經LIVE台', w * 0.735, h * 0.21);
+
+      // 假專家西裝
+      ctx.fillStyle = isXray ? '#1e293b' : '#334155';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.48, h * 0.85, w * 0.25, h * 0.30, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 領帶與不對稱花紋（破綻3：x:0.22, y:0.72）
+      ctx.fillStyle = isXray ? '#facc15' : '#eab308';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.46, h * 0.56);
+      ctx.lineTo(w * 0.50, h * 0.56);
+      ctx.lineTo(w * 0.52, h * 0.82);
+      ctx.lineTo(w * 0.44, h * 0.82);
+      ctx.fill();
+
+      // 左側資訊卡文字錯亂
+      ctx.fillStyle = isXray ? '#22d3ee' : '#1e293b';
+      ctx.fillRect(w * 0.08, h * 0.62, w * 0.28, h * 0.20);
+      ctx.fillStyle = isXray ? '#0f172a' : '#38bdf8';
+      ctx.font = `bold ${Math.max(10, w * 0.018)}px sans-serif`;
+      ctx.fillText(isXray ? '保證獲利 9999% (詐騙!)' : 'AI 量化飆股秘笈', w * 0.10, h * 0.70);
+      ctx.fillText(isXray ? '文字筆畫扭曲變形' : '限時免費加入群組', w * 0.10, h * 0.77);
+
+      // 專家頭部（破綻1：x:0.48, y:0.42 深偽換臉邊緣）
+      ctx.fillStyle = isXray ? '#94a3b8' : '#fed7aa';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.48, h * 0.38, w * 0.095, h * 0.13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 眼鏡與嘴型
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(w * 0.42, h * 0.34, w * 0.045, h * 0.03);
+      ctx.strokeRect(w * 0.495, h * 0.34, w * 0.045, h * 0.03);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(w * 0.45, h * 0.44, w * 0.06, h * 0.022);
+
+      if (isXray) {
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        ctx.ellipse(w * 0.48, h * 0.38, w * 0.105, h * 0.14, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#f43f5e';
+        ctx.font = `bold ${Math.max(11, w * 0.018)}px sans-serif`;
+        ctx.fillText('DEEPFAKE 換臉接縫!', w * 0.37, h * 0.21);
+      }
+
+      // 底部新聞跑馬燈
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(0, h * 0.88, w, h * 0.12);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `bold ${Math.max(12, w * 0.022)}px sans-serif`;
+      ctx.fillText('快訊：知名分析師獨家公開翻倍密碼，點擊下方連結立即領取...', w * 0.05, h * 0.955);
+    }
+
+    // X 光鑑識層通用網格與熱點標靶提示
+    function drawXrayOverlay(ctx, w, h) {
+      // 科技掃描網格
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.18)';
+      ctx.lineWidth = 1;
+      const step = 28;
+      for (let x = 0; x < w; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // 繪製當前關卡 3 個破綻的紅色鎖定圈
+      const level = LEVELS[currentLevelIdx];
+      level.hotspots.forEach((spot, idx) => {
+        const cx = spot.x * w;
+        const cy = spot.y * h;
+        const radius = spot.r * w;
+
+        ctx.strokeStyle = foundState[currentLevelIdx][idx] ? '#10b981' : '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 十字準星
+        ctx.beginPath();
+        ctx.moveTo(cx - radius - 6, cy); ctx.lineTo(cx + radius + 6, cy);
+        ctx.moveTo(cx, cy - radius - 6); ctx.lineTo(cx, cy + radius + 6);
+        ctx.stroke();
+      });
+    }
+
+    // 更新放大鏡位置與遮罩
+    function updateMagnifier(clientX, clientY) {
+      const rect = stageEl.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+        hideMagnifier();
+        return;
+      }
+
+      stageHint.classList.add('opacity-0');
+      magnifierPos = { x, y, active: true };
+      const radius = 72; // 放大鏡半徑 72px (直徑 144px)
+
+      canvasXray.style.clipPath = `circle(${radius}px at ${x}px ${y}px)`;
+      magnifierRing.classList.remove('hidden');
+      magnifierRing.style.left = `${x}px`;
+      magnifierRing.style.top = `${y}px`;
+    }
+
+    function hideMagnifier() {
+      magnifierPos.active = false;
+      canvasXray.style.clipPath = `circle(0px at 50% 50%)`;
+      magnifierRing.classList.add('hidden');
+    }
+
+    // 點擊畫面偵測是否命中破綻熱點
+    function handleStageClick(clientX, clientY) {
+      const rect = stageEl.getBoundingClientRect();
+      const normX = (clientX - rect.left) / rect.width;
+      const normY = (clientY - rect.top) / rect.height;
+
+      const level = LEVELS[currentLevelIdx];
+      let hitAny = false;
+
+      level.hotspots.forEach((spot, idx) => {
+        const dist = Math.hypot(normX - spot.x, (normY - spot.y) * (rect.height / rect.width));
+        // 放寬點擊判定半徑至 0.11，讓手機觸控也很好點中
+        if (dist <= 0.11) {
+          hitAny = true;
+          if (!foundState[currentLevelIdx][idx]) {
+            foundState[currentLevelIdx][idx] = true;
+            showToast(`發現破綻：${spot.title}！`, '🔍');
+            drawLevelScenes();
+            renderFoundMarkers();
+            updateLevelUI();
+          } else {
+            showToast('這個破綻已經標記過囉！', '✅');
+          }
+        }
+      });
+
+      if (!hitAny) {
+        showToast('這裡看起來很正常，再用放大鏡找找其他地方！', '🐱');
+      }
+    }
+
+    // 綁定滑鼠與觸控事件
+    stageEl.addEventListener('mousemove', (e) => updateMagnifier(e.clientX, e.clientY));
+    stageEl.addEventListener('mouseleave', hideMagnifier);
+    stageEl.addEventListener('click', (e) => {
+      updateMagnifier(e.clientX, e.clientY);
+      handleStageClick(e.clientX, e.clientY);
+    });
+
+    stageEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        const t = e.touches[0];
+        updateMagnifier(t.clientX, t.clientY);
+        handleStageClick(t.clientX, t.clientY);
+      }
+    }, { passive: true });
+
+    stageEl.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        const t = e.touches[0];
+        updateMagnifier(t.clientX, t.clientY);
+      }
+    }, { passive: true });
+
+    // 渲染已找到破綻的綠色打勾標記
+    function renderFoundMarkers() {
+      foundMarkersLayer.innerHTML = '';
+      const level = LEVELS[currentLevelIdx];
+      level.hotspots.forEach((spot, idx) => {
+        if (foundState[currentLevelIdx][idx]) {
+          const pin = document.createElement('div');
+          pin.className = 'absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center';
+          pin.style.left = `${spot.x * 100}%`;
+          pin.style.top = `${spot.y * 100}%`;
+          pin.innerHTML = `
+            <span class="w-8 h-8 rounded-full bg-emerald-500 text-white font-black text-sm flex items-center justify-center border-2 border-white shadow-lg">✓</span>
+            <span class="mt-1 px-2 py-0.5 rounded bg-slate-950/90 text-emerald-300 text-[10px] font-bold whitespace-nowrap border border-emerald-500/50">
+              ${spot.title}
+            </span>
+          `;
+          foundMarkersLayer.appendChild(pin);
+        }
+      });
+    }
+
+    // 更新關卡文字與小知識卡片
+    function updateLevelUI() {
+      const level = LEVELS[currentLevelIdx];
+      const currentFound = foundState[currentLevelIdx];
+      const foundCount = currentFound.filter(Boolean).length;
+
+      document.getElementById('level-case-id').textContent = level.id;
+      document.getElementById('level-title').textContent = level.title;
+      document.getElementById('level-desc').textContent = level.desc;
+      document.getElementById('clue-count-text').textContent = `${foundCount} / 3`;
+
+      // 更新進度圓點
+      const dots = document.getElementById('clue-dots').children;
+      for (let i = 0; i < 3; i++) {
+        dots[i].className = currentFound[i]
+          ? 'w-4 h-4 rounded-full bg-emerald-500 shadow-sm transition-colors'
+          : 'w-4 h-4 rounded-full bg-slate-300 transition-colors';
+      }
+
+      // 更新線索卡片
+      const container = document.getElementById('clue-cards-container');
+      container.innerHTML = '';
+      level.hotspots.forEach((spot, idx) => {
+        const isFound = currentFound[idx];
+        const card = document.createElement('div');
+        card.className = isFound
+          ? 'p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 transition-all'
+          : 'p-4 rounded-2xl bg-slate-100 border border-slate-200 opacity-75 transition-all';
+
+        card.innerHTML = isFound
+          ? `
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded bg-emerald-500 text-white text-[10px] font-black">破綻 #${idx + 1} 已識破</span>
+              <h4 class="font-black text-sm text-emerald-950">${spot.title}</h4>
+            </div>
+            <p class="text-xs text-emerald-900 leading-relaxed">${spot.detail}</p>
+          `
+          : `
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-slate-300 text-slate-700 text-[10px] font-black">線索 #${idx + 1}</span>
+              <span class="text-xs font-bold text-slate-500">尚未發現 — 請用放大鏡搜尋畫面</span>
+            </div>
+          `;
+        container.appendChild(card);
+      });
+
+      // 計算總破關數
+      const clearedLevels = foundState.filter(arr => arr.every(Boolean)).length;
+      document.getElementById('total-cleared-badge').textContent = `已破關：${clearedLevels} / 3 關`;
+
+      // 若當前關卡全破或全系列破關，顯示認證大師徽章
+      const badgeBox = document.getElementById('master-badge-box');
+      if (foundCount === 3) {
+        badgeBox.classList.remove('hidden');
+      } else {
+        badgeBox.classList.add('hidden');
+      }
+
+      // 更新關卡按鈕樣式
+      document.querySelectorAll('.level-tab').forEach((btn, idx) => {
+        const levelDone = foundState[idx].every(Boolean);
+        if (idx === currentLevelIdx) {
+          btn.className = 'level-tab px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all bg-detective-navy text-amber-400 shadow-md';
+        } else {
+          btn.className = 'level-tab px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all bg-slate-100 text-slate-600 hover:bg-amber-100';
+        }
+        if (levelDone && !btn.textContent.includes('✓')) {
+          btn.textContent += ' ✓';
+        }
+      });
+    }
+
+    function selectLevel(idx) {
+      currentLevelIdx = idx;
+      hideMagnifier();
+      drawLevelScenes();
+      renderFoundMarkers();
+      updateLevelUI();
+    }
+
+    function resetCurrentLevel() {
+      foundState[currentLevelIdx] = [false, false, false];
+      drawLevelScenes();
+      renderFoundMarkers();
+      updateLevelUI();
+      showToast('已重置本關線索，重新開始鑑識！', '🔄');
+    }
+
+    // =========================================================================
+    // 模組二：自製「韌性迷因」產生器 (Canvas 即時繪圖與拖曳貼紙)
+    // =========================================================================
+    const memeCanvas = document.getElementById('meme-canvas');
+    const memeCtx = memeCanvas.getContext('2d');
+
+    let memeState = {
+      templateIdx: 0,
+      uploadedImg: null,
+      textStyle: 'white-stroke', // 'white-stroke' | 'yellow-stroke' | 'black-box'
+      fontSize: 36,
+      stickers: [
+        { type: '🔍', label: '放大鏡', x: 470, y: 310, size: 76 }
+      ]
+    };
+
+    let draggingStickerIdx = -1;
+    let dragOffset = { x: 0, y: 0 };
+
+    function setMemeTemplate(idx) {
+      memeState.templateIdx = idx;
+      memeState.uploadedImg = null;
+      document.querySelectorAll('.tpl-btn').forEach((btn, i) => {
+        btn.className = i === idx
+          ? 'tpl-btn px-3 py-2.5 rounded-xl text-xs font-black text-left bg-amber-500 text-slate-950 transition-all'
+          : 'tpl-btn px-3 py-2.5 rounded-xl text-xs font-black text-left bg-slate-700 text-slate-200 hover:bg-slate-600 transition-all';
+      });
+      renderMeme();
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          memeState.uploadedImg = img;
+          renderMeme();
+          showToast('已載入自訂圖片！快加上吐槽文字吧', '🖼️');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setTextStyle(style) {
+      memeState.textStyle = style;
+      document.querySelectorAll('.style-btn').forEach(btn => {
+        const active = btn.dataset.style === style;
+        btn.className = active
+          ? 'style-btn flex-1 py-2 rounded-lg text-xs font-black bg-amber-500 text-slate-950'
+          : 'style-btn flex-1 py-2 rounded-lg text-xs font-black bg-slate-700 text-slate-200';
+      });
+      renderMeme();
+    }
+
+    function updateFontSize(val) {
+      memeState.fontSize = parseInt(val, 10);
+      document.getElementById('font-size-label').textContent = `${val}px`;
+      renderMeme();
+    }
+
+    function addSticker(type, label) {
+      memeState.stickers.push({
+        type,
+        label,
+        x: 240 + Math.random() * 120,
+        y: 240 + Math.random() * 120,
+        size: 74
+      });
+      renderMeme();
+      showToast(`已加入「${label}」貼紙，可拖曳調整位置！`, '✨');
+    }
+
+    function clearStickers() {
+      memeState.stickers = [];
+      renderMeme();
+      showToast('已清除所有貼紙', '🧹');
+    }
+
+    // 繪製 4 種高質感插畫風迷因模板
+    function drawMemeBackground(ctx, w, h) {
+      if (memeState.uploadedImg) {
+        const img = memeState.uploadedImg;
+        const scale = Math.max(w / img.width, h / img.height);
+        const nw = img.width * scale;
+        const nh = img.height * scale;
+        ctx.drawImage(img, (w - nw) / 2, (h - nh) / 2, nw, nh);
+        return;
+      }
+
+      const tpl = memeState.templateIdx;
+      if (tpl === 0) {
+        // 模板 0：貓咪偵探驚訝臉
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#1e293b');
+        grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 放射狀驚訝集中線
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+        ctx.lineWidth = 4;
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 12) {
+          ctx.beginPath();
+          ctx.moveTo(300 + Math.cos(a) * 140, 310 + Math.sin(a) * 140);
+          ctx.lineTo(300 + Math.cos(a) * 420, 310 + Math.sin(a) * 420);
+          ctx.stroke();
+        }
+
+        // 橘貓偵探大頭特寫
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(175, 230); ctx.lineTo(155, 120); ctx.lineTo(250, 185); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(425, 230); ctx.lineTo(445, 120); ctx.lineTo(350, 185); ctx.fill();
+
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.ellipse(300, 320, 145, 125, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 偵探帽
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.ellipse(300, 200, 155, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.arc(300, 200, 105, Math.PI, 0);
+        ctx.fill();
+
+        // 超大驚訝貓眼
+        ctx.fillStyle = '#fffbeb';
+        ctx.beginPath();
+        ctx.arc(245, 305, 34, 0, Math.PI * 2);
+        ctx.arc(355, 305, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(245, 305, 14, 0, Math.PI * 2);
+        ctx.arc(355, 305, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 驚訝張嘴
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.ellipse(300, 375, 26, 32, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (tpl === 1) {
+        // 模板 1：長輩群組早安圖反諷版
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#fde047');
+        grad.addColorStop(0.5, '#fb7185');
+        grad.addColorStop(1, '#38bdf8');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 誇張光芒與大蓮花
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath();
+        ctx.arc(300, 300, 210, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 蓮花花瓣
+        for (let i = -2; i <= 2; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#f472b6' : '#ec4899';
+          ctx.beginPath();
+          ctx.ellipse(300 + i * 48, 350, 42, 95, i * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#facc15';
+        ctx.font = '900 44px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🌸 認同請查證 🌸', 300, 235);
+      } else if (tpl === 2) {
+        // 模板 2：人類對決 AI 機器人
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(0, 0, w / 2, h);
+        ctx.fillStyle = '#e11d48';
+        ctx.fillRect(w / 2, 0, w / 2, h);
+
+        // 中央閃電分割線
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(310, 0); ctx.lineTo(280, 290); ctx.lineTo(320, 310); ctx.lineTo(290, 600);
+        ctx.stroke();
+
+        ctx.font = '120px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🧐', 150, 330);
+        ctx.fillText('🤖', 450, 330);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 28px "Noto Sans TC", sans-serif';
+        ctx.fillText('查證腦袋', 150, 405);
+        ctx.fillText('AI 假訊息', 450, 405);
+      } else {
+        // 模板 3：被短影音演算法綁架的腦袋
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(0, 0, w, h);
+
+        // 催眠同心圓
+        const colors = ['#a855f7', '#ec4899', '#f59e0b', '#06b6d4'];
+        for (let r = 260; r > 30; r -= 35) {
+          ctx.strokeStyle = colors[(r / 35) % colors.length];
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.arc(300, 300, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.font = '115px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('😵‍💫', 300, 335);
+      }
+    }
+
+    // 繪製自動換行與描邊迷因文字
+    function drawMemeText(ctx, text, x, y, maxWidth, isTop) {
+      if (!text.trim()) return;
+      const size = memeState.fontSize;
+      ctx.font = `900 ${size}px "Noto Sans TC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = isTop ? 'top' : 'bottom';
+
+      // 簡易分行（超過寬度自動切兩行）
+      const words = text.split('');
+      let lines = [];
+      let currentLine = '';
+      for (let ch of words) {
+        const testLine = currentLine + ch;
+        if (ctx.measureText(testLine).width > maxWidth && currentLine !== '') {
+          lines.push(currentLine);
+          currentLine = ch;
+        } else {
+          currentLine = testLine;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+
+      const lineHeight = size * 1.25;
+      lines.forEach((line, idx) => {
+        const lineY = isTop
+          ? y + idx * lineHeight
+          : y - (lines.length - 1 - idx) * lineHeight;
+
+        if (memeState.textStyle === 'black-box') {
+          const metrics = ctx.measureText(line);
+          const padX = 16, padY = 8;
+          const boxY = isTop ? lineY - 4 : lineY - size - 4;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.fillRect(x - metrics.width / 2 - padX, boxY, metrics.width + padX * 2, size + padY);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(line, x, lineY);
+        } else {
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = Math.max(6, size * 0.2);
+          ctx.strokeStyle = '#0f172a';
+          ctx.strokeText(line, x, lineY);
+
+          ctx.fillStyle = memeState.textStyle === 'yellow-stroke' ? '#facc15' : '#ffffff';
+          ctx.fillText(line, x, lineY);
+        }
+      });
+    }
+
+    // 繪製貼紙
+    function drawStickers(ctx) {
+      memeState.stickers.forEach(st => {
+        ctx.save();
+        ctx.translate(st.x, st.y);
+        if (st.type === 'NG') {
+          ctx.rotate(-0.18);
+          ctx.fillStyle = '#e11d48';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.roundRect(-48, -28, 96, 56, 12);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 32px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('NG!', 0, 2);
+        } else {
+          ctx.font = `${st.size}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(st.type, 0, 0);
+        }
+        ctx.restore();
+      });
+    }
+
+    // 主繪圖函式
+    function renderMeme() {
+      const w = memeCanvas.width;
+      const h = memeCanvas.height;
+      memeCtx.clearRect(0, 0, w, h);
+
+      drawMemeBackground(memeCtx, w, h);
+      drawStickers(memeCtx);
+
+      const topText = document.getElementById('meme-top-text').value;
+      const bottomText = document.getElementById('meme-bottom-text').value;
+
+      drawMemeText(memeCtx, topText, w / 2, 24, w - 48, true);
+      drawMemeText(memeCtx, bottomText, w / 2, h - 24, w - 48, false);
+
+      // 右下角浮水印
+      memeCtx.font = 'bold 14px "Noto Sans TC", sans-serif';
+      memeCtx.textAlign = 'right';
+      memeCtx.fillStyle = 'rgba(255,255,255,0.75)';
+      memeCtx.fillText('2026 韌性不NG｜貓咪偵探實驗室', w - 16, h - 10);
+    }
+
+    // 畫布貼紙拖曳互動（支援滑鼠與觸控）
+    function getCanvasCoords(clientX, clientY) {
+      const rect = memeCanvas.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left) * (memeCanvas.width / rect.width),
+        y: (clientY - rect.top) * (memeCanvas.height / rect.height)
+      };
+    }
+
+    function startDragSticker(clientX, clientY) {
+      const pt = getCanvasCoords(clientX, clientY);
+      for (let i = memeState.stickers.length - 1; i >= 0; i--) {
+        const st = memeState.stickers[i];
+        if (Math.hypot(pt.x - st.x, pt.y - st.y) < 55) {
+          draggingStickerIdx = i;
+          dragOffset = { x: pt.x - st.x, y: pt.y - st.y };
+          break;
+        }
+      }
+    }
+
+    function moveDragSticker(clientX, clientY) {
+      if (draggingStickerIdx === -1) return;
+      const pt = getCanvasCoords(clientX, clientY);
+      memeState.stickers[draggingStickerIdx].x = pt.x - dragOffset.x;
+      memeState.stickers[draggingStickerIdx].y = pt.y - dragOffset.y;
+      renderMeme();
+    }
+
+    function endDragSticker() {
+      draggingStickerIdx = -1;
+    }
+
+    memeCanvas.addEventListener('mousedown', (e) => startDragSticker(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => moveDragSticker(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endDragSticker);
+
+    memeCanvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        startDragSticker(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    memeCanvas.addEventListener('touchmove', (e) => {
+      if (draggingStickerIdx !== -1 && e.touches.length > 0) {
+        e.preventDefault();
+        moveDragSticker(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+
+    memeCanvas.addEventListener('touchend', endDragSticker);
+
+    // 下載 PNG 梗圖
+    function downloadMeme() {
+      try {
+        const link = document.createElement('a');
+        link.download = '2026韌性不NG_貓咪偵探迷因.png';
+        link.href = memeCanvas.toDataURL('image/png');
+        link.click();
+        showToast('迷因圖片已下載！快分享給朋友吧', '🎉');
+      } catch (err) {
+        showToast('匯出圖片時發生問題，請再試一次', '⚠️');
+      }
+    }
+
+    // 初始化所有模組
+    window.addEventListener('load', () => {
+      const initialHash = window.location.hash.replace('#', '');
+      navigateTo(VALID_PAGES.includes(initialHash) ? initialHash : 'home', false);
+      startHeroTypewriter();
+      updateLevelUI();
+      renderMeme();
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentPage === 'game') {
+        resizeGameCanvases();
+      }
+    });
+  </script>
+</body>
+</html>
